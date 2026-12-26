@@ -1,0 +1,11 @@
+# Tag labels. Use the key in front matter (tags: [home, hope]); the site shows the label for each language.
+ai: {en: AI, zh-hans: 人工智能 }
+feminism: {en: Feminism, zh-hans: 女性主义}
+home:   { en: Home,   zh-hans: 故乡 }
+hope:   { en: Hope,   zh-hans: 希望 }
+journey: { en: Journey, zh-hans: 旅途 }
+memory: { en: Memory, zh-hans: 记忆 }
+satire: {en: Satire, zh-hans: 讽刺}
+scifi: {en: Sci-Fi, zh-hans: 科幻 }
+utopia:  { en: Utopia,  zh-hans: 桃源 }
+winter: { en: Winter, zh-hans: 冬天 }

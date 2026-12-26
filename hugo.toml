@@ -1,0 +1,39 @@
+baseURL = "/"
+title = "Translations"
+defaultContentLanguage = "en"
+disableKinds = ["section"]
+
+[params]
+# Default page transition: fade | slide | flip | none. Override per page with `transition` in front matter.
+transition = "slide"
+
+[taxonomies]
+tag = "tags"
+
+[languages.en]
+locale = "en"
+label = "English"
+title = "Translations"
+weight = 1
+
+[languages.zh-hans]
+locale = "zh-Hans"
+label = "简体中文"
+title = "译文"
+weight = 2
+
+[markup.goldmark.extensions.footnote]
+# Both languages render on one page, so footnote IDs need a unique prefix.
+enableAutoIDPrefix = true
+
+# Interleaved chapters: content/chapters/<slug>/index.md, with no language suffix.
+# Hugo must not read them as English pages; the adapter content/chapters/_content.gotmpl reads them instead.
+ignoreFiles = ['chapters/[^/\\]+/index\.md$']
+
+# The adapter reads the interleaved files as assets. A mount replaces the default for its target, so assets/ is listed again.
+[[module.mounts]]
+source = "assets"
+target = "assets"
+[[module.mounts]]
+source = "content/chapters"
+target = "assets/chapters"

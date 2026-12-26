@@ -1,0 +1,8 @@
+{{ define "main" }}
+{{ partial "bitext.html" . }}
+{{- $pages := where site.RegularPages "Section" "chapters" }}
+<nav class="pager" aria-label="Chapters">
+  {{- with $pages.Next . }}<a rel="prev" href="{{ .RelPermalink }}">← {{ partial "bititle.html" . }}</a>{{ else }}<span></span>{{ end }}
+  {{- with $pages.Prev . }}<a rel="next" href="{{ .RelPermalink }}">{{ partial "bititle.html" . }} →</a>{{ end }}
+</nav>
+{{ end }}

@@ -1,0 +1,5 @@
+{{- /* Splits blocks (from align-blocks.html) into sections at headings: slice of dict {kind, title, start}.
+  Section 0 is the text before the first heading. */ -}}
+{{- $s := slice (dict "kind" "" "title" "(top of page)" "start" 0) }}
+{{- range $i, $x := . }}{{ if hasPrefix $x.kind "h" }}{{ $s = $s | append (dict "kind" $x.kind "title" $x.text "start" $i) }}{{ end }}{{ end }}
+{{- return $s }}

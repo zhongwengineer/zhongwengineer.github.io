@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}"
+      data-transition="{{ .Params.transition | default site.Params.transition }}"
+      data-order="{{ .Weight }}"
+      {{- with resources.Get "dict.json" }} data-dict="{{ (. | fingerprint).RelPermalink }}"{{ end }}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+  {{- range .Translations }}
+  <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
+  {{- end }}
+  <script>
+    // Runs before first paint: restores the sidebar state and tags cross-page view transitions.
+    const h = document.documentElement;
+    h.dataset.toc = localStorage.toc || (matchMedia('(min-width: 70rem)').matches ? 'open' : 'closed');
+    h.dataset.interlinear = localStorage.interlinear || 'off';
+    addEventListener('pageswap', () => sessionStorage.vtFrom = h.dataset.order);
+    addEventListener('pagereveal', e => {
+      if (!e.viewTransition) return;
+      if (h.dataset.transition === 'none') return e.viewTransition.skipTransition();
+      e.viewTransition.types.add(h.dataset.transition);
+      if (+h.dataset.order < +sessionStorage.vtFrom) e.viewTransition.types.add('back');
+    });
+  </script>
+  {{- with resources.Get "css/main.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+  {{- with resources.Get "js/main.js" | js.Build (dict "minify" true) | fingerprint }}
+  <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end }}
+</head>
+<body>
+  {{ partial "toc.html" . }}
+  <main>{{ block "main" . }}{{ end }}</main>
+</body>
+</html>

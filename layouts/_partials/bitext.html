@@ -1,0 +1,19 @@
+{{- /* Renders the page and its first translation side by side. Blocks pair by position. */ -}}
+{{- $other := "" }}{{ with .Translations }}{{ $other = index . 0 }}{{ end -}}
+<header class="bitext titles">
+  <div class="pane a" lang="{{ .Language.Locale }}"><h1>{{ .Title }}</h1></div>
+  {{- with $other }}<div class="pane b" lang="{{ .Language.Locale }}"><h1>{{ .Title }}</h1></div>{{ end }}
+</header>
+{{- with .GetTerms "tags" }}
+<ul class="tags">{{ range . }}<li><a href="{{ .RelPermalink }}">{{ partial "bitag.html" .Data.Term }}</a></li>{{ end }}</ul>
+{{- end }}
+{{- with $other }}
+  {{- /* Check once for each page pair, on the first language. */ -}}
+  {{- if lt $.Language.Weight .Language.Weight }}{{ partial "align-check.html" (dict "a" $ "b" .) }}{{ end }}
+{{- end }}
+<div class="bitext body">
+  <article class="pane a" lang="{{ .Language.Locale }}">{{ .Content }}</article>
+  {{- with $other }}<article class="pane b" lang="{{ .Language.Locale }}">
+    {{- /* shortcut: Hugo gives both translations the same footnote ID prefix, so this renames the second set; drop it if Hugo makes the prefix unique per language. */ -}}
+    {{ .Content | replaceRE `((?:id="|href="#)[^"]*?)(fnref\d*|fn):` "${1}b-${2}:" | safeHTML }}</article>{{ end }}
+</div>

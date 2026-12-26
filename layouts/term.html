@@ -1,0 +1,9 @@
+{{ define "main" }}
+<h1>{{ partial "bitag.html" .Data.Term }}</h1>
+<ol class="chapters">
+  {{- range .Pages }}
+  <li><a href="{{ .RelPermalink }}">{{ partial "bititle.html" . }}</a></li>
+  {{- end }}
+</ol>
+<p><a href="{{ .Parent.RelPermalink }}">← All tags <span class="alt" lang="zh-Hans">全部标签</span></a></p>
+{{ end }}

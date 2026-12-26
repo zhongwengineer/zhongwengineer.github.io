@@ -1,0 +1,4 @@
+{{- /* Bilingual label for a tag key, from data/tags.yaml. */ -}}
+{{- $l := index hugo.Data.tags . | default dict -}}
+<span>{{ index $l site.Language.Lang | default . }}</span>
+{{- range $k, $v := $l }}{{ if ne $k site.Language.Lang }} <span class="alt" lang="{{ $k }}">{{ $v }}</span>{{ end }}{{ end -}}

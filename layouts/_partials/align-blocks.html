@@ -1,0 +1,22 @@
+{{- /* Returns the top-level blocks of a page's rendered content: slice of dict {kind, text}.
+  kind is h1-h6, picture or text. The footnote section is left out: it is always last, so it cannot move
+  other rows, and one language may have notes while the other has none. Goldmark starts every block on a new line, so a line that
+  begins with "<" while no block element is open starts a new top-level block. */ -}}
+{{- $tags := `p|h[1-6]|ul|ol|li|dl|dd|dt|blockquote|div|table|pre|figure|details|section` }}
+{{- $open := printf `<(?:%s)[\s>]` $tags }}{{ $close := printf `</(?:%s)>` $tags }}
+{{- $html := replaceRE `(?s)<div class="footnotes".*` "" (string .Content) }}
+{{- $blocks := slice }}{{ $depth := 0 }}
+{{- range split $html "\n" }}
+  {{- if and (eq $depth 0) (hasPrefix . "<") }}
+    {{- $kind := "text" }}
+    {{- $text := . | replaceRE `<img[^>]*>` "" | plainify | htmlUnescape | strings.TrimSpace }}
+    {{- with findRESubmatch `^<h([1-6])` . 1 }}{{ $kind = printf "h%s" (index . 0 1) }}{{ end }}
+    {{- if in . "<img" }}
+      {{- $kind = "picture" }}
+      {{- with findRESubmatch `<img[^>]*alt="([^"]*)"` . 1 }}{{ $text = printf "%s [picture: %s]" $text (index . 0 1) | strings.TrimSpace }}{{ end }}
+    {{- end }}
+    {{- $blocks = $blocks | append (dict "kind" $kind "text" (truncate 40 $text)) }}
+  {{- end }}
+  {{- $depth = add $depth (sub (len (findRE $open .)) (len (findRE $close .))) }}
+{{- end }}
+{{- return $blocks }}

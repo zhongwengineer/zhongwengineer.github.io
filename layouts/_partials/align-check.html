@@ -1,0 +1,46 @@
+{{- /* Build-time alignment check for a page pair: dict "a" page "b" translation.
+  The panes pair blocks by position, so a missing, extra, split or joined block on one side moves every
+  later row out of line. This warns with the section, the counts, the offset and the first block whose kind
+  differs, so the fix can be found in the Markdown. */ -}}
+{{- $a := partial "align-blocks.html" .a }}{{ $b := partial "align-blocks.html" .b }}
+{{- $la := .a.Language.Lang }}{{ $lb := .b.Language.Lang }}
+{{- $same := eq (len $a) (len $b) }}
+{{- if $same }}{{ range $i, $x := $a }}{{ if ne $x.kind (index $b $i).kind }}{{ $same = false }}{{ break }}{{ end }}{{ end }}{{ end }}
+{{- if not $same }}
+  {{- $msg := slice (printf "alignment: %s: the panes will not line up (%s %d blocks, %s %d blocks)." .a.RelPermalink $la (len $a) $lb (len $b)) }}
+  {{- $sa := partial "align-sections.html" $a }}{{ $sb := partial "align-sections.html" $b }}
+  {{- if ne (len $sa) (len $sb) }}
+    {{- $msg = $msg | append (printf "  headings: %s has %d, %s has %d." $la (sub (len $sa) 1) $lb (sub (len $sb) 1)) }}
+  {{- end }}
+  {{- $offset := 0 }}{{ $reported := 0 }}{{ $more := 0 }}
+  {{- range $i, $s := $sa }}
+    {{- if ge $i (len $sb) }}{{ break }}{{ end }}
+    {{- $t := index $sb $i }}
+    {{- if ne $s.kind $t.kind }}
+      {{- $msg = $msg | append (printf "  heading %d has a different level: %s %s %q, %s %s %q. Fix this first; later sections cannot be compared." $i $la $s.kind $s.title $lb $t.kind $t.title) }}
+      {{- break }}
+    {{- end }}
+    {{- $ea := len $a }}{{ $eb := len $b }}
+    {{- if lt (add $i 1) (len $sa) }}{{ $ea = (index $sa (add $i 1)).start }}{{ end }}
+    {{- if lt (add $i 1) (len $sb) }}{{ $eb = (index $sb (add $i 1)).start }}{{ end }}
+    {{- $na := sub $ea $s.start }}{{ $nb := sub $eb $t.start }}
+    {{- $kindDiff := false }}
+    {{- range $j := seq 0 (sub (math.Min $na $nb) 1) }}
+      {{- if and (ge $j 0) (lt $j (math.Min $na $nb)) (ne (index $a (add $s.start $j)).kind (index $b (add $t.start $j)).kind) }}{{ $kindDiff = $j }}{{ break }}{{ end }}
+    {{- end }}
+    {{- if or (ne $na $nb) (ne $kindDiff false) }}
+      {{- if ge $reported 3 }}{{ $more = add $more 1 }}{{ continue }}{{ end }}
+      {{- $reported = add $reported 1 }}
+      {{- $offset = add $offset (sub $na $nb) }}
+      {{- $msg = $msg | append (printf "  section %q / %q: %s %d blocks, %s %d (offset %+d; rows after this section are %+d out of line)." $s.title $t.title $la $na $lb $nb (sub $na $nb) $offset) }}
+      {{- if ne $kindDiff false }}
+        {{- $x := index $a (add $s.start $kindDiff) }}{{ $y := index $b (add $t.start $kindDiff) }}
+        {{- $msg = $msg | append (printf "    first different block: #%d in the section, where #0 is the heading (#%d %s, #%d %s on the page): %s %s %q | %s %s %q" $kindDiff (add $s.start $kindDiff) $la (add $t.start $kindDiff) $lb $la $x.kind $x.text $lb $y.kind $y.text) }}
+      {{- else }}
+        {{- $msg = $msg | append "    all blocks in this section are text: look for a paragraph that is split or joined on one side, or a missing blank line." }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- if $more }}{{ $msg = $msg | append (printf "  ... and %d more sections differ." $more) }}{{ end }}
+  {{- warnf "%s" (delimit $msg "\n") }}
+{{- end }}

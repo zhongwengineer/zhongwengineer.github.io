@@ -1,0 +1,27 @@
+<div class="tools">
+  <button id="toc-toggle" type="button" aria-controls="toc" aria-label="Contents / 目录">☰</button>
+  <button id="interlinear" type="button" aria-label="Show all translations / 显示全部译文" title="Show all translations / 显示全部译文">文A</button>
+</div>
+<nav id="toc" aria-label="Contents / 目录">
+  <a class="home" href="{{ site.Home.RelPermalink }}">{{ partial "bititle.html" site.Home }}</a>
+  <ol>
+    {{- range where site.RegularPages "Section" "chapters" }}
+    <li>
+      <a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ partial "bititle.html" . }}</a>
+      {{- if eq . $ }}<ol id="sections"></ol>{{ end }}
+    </li>
+    {{- end }}
+  </ol>
+  {{- with site.GetPage "/tags" }}
+  <a class="home" href="{{ .RelPermalink }}"><span>Tags</span> <span class="alt" lang="zh-Hans">标签</span></a>
+  {{- end }}
+  {{- with resources.Get "dict.json" }}
+  <p class="credit">Word popups (文A mode): <a href="https://cc-cedict.org/">CC-CEDICT</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+  {{- end }}
+  <p class="langs">
+    {{- range .AllTranslations }}
+      {{- if eq .Language.Lang site.Language.Lang }}<strong>{{ .Language.Label }}</strong>
+      {{- else }}<a href="{{ .RelPermalink }}" hreflang="{{ .Language.Locale }}">{{ .Language.Label }}</a>{{ end }}
+    {{ end -}}
+  </p>
+</nav>

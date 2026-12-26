@@ -1,0 +1,17 @@
+{
+  "name": "translations",
+  "private": true,
+  "scripts": {
+    "dev": "hugo server",
+    "build": "hugo --minify",
+    "test": "node test/alignment.mjs && node test/hover.mjs",
+    "test:align": "node test/alignment.mjs",
+    "dict": "node scripts/build-dict.mjs",
+    "predev": "npm run dict",
+    "prebuild": "npm run dict"
+  },
+  "devDependencies": {
+    "@floating-ui/dom": "^1.8.1",
+    "hugo-extended": "^0.172.2"
+  }
+}

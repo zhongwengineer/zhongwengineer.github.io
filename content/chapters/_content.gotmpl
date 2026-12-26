@@ -1,0 +1,52 @@
+{{- /*
+  Builds bilingual chapters from interleaved files: content/chapters/<slug>/index.md (see README).
+  An index.md with no language suffix is interleaved; hugo.toml tells Hugo to ignore it as a page.
+  Front matter: `title` maps each language to its title; the other keys pass through.
+  Body: sections that each start with a line `::: <lang>`. Text after the language on that line belongs to the section.
+  The sections of one language join in order.
+  Other files in the folder (pictures) are added to both language pages.
+*/ -}}
+{{- $langs := slice }}{{ range hugo.Sites }}{{ $langs = $langs | append .Language.Lang }}{{ end }}
+{{- range resources.Match "chapters/*/index.md" }}
+  {{- $file := .Name }}
+  {{- $dir := path.Dir .Name }}
+  {{- $slug := path.Base $dir }}
+  {{- $m := findRESubmatch `(?s)\A---\r?\n(.*?)\r?\n---\r?\n(.*)\z` .Content 1 }}
+  {{- if not $m }}{{ errorf "%s: no front matter" $file }}{{ end }}
+  {{- $fm := resources.FromString (printf "%s/front-matter.yaml" $dir) (index $m 0 1) | transform.Unmarshal }}
+  {{- $parts := split (replaceRE `(?m)^:::[ \t]*(\S+)[ \t]*` "\x1e$1\x1e" (index $m 0 2)) "\x1e" }}
+  {{- if trim (index $parts 0) " \r\n" }}{{ errorf "%s: text before the first ::: marker" $file }}{{ end }}
+
+  {{- $text := dict }}{{ $count := dict }}{{ $lang := "" }}
+  {{- range $i, $p := after 1 $parts }}
+    {{- if modBool $i 2 }}
+      {{- $lang = lower $p }}
+      {{- if not (in $langs $lang) }}{{ errorf "%s: unknown language %q in ::: marker" $file $lang }}{{ end }}
+    {{- else }}
+      {{- $text = merge $text (dict $lang (printf "%s\n\n%s" (or (index $text $lang) "") $p)) }}
+      {{- $count = merge $count (dict $lang (add 1 (or (index $count $lang) 0))) }}
+    {{- end }}
+  {{- end }}
+  {{- range $langs }}
+    {{- if ne (index $count .) (index $count (index $langs 0)) }}
+      {{- errorf "%s: %s has %v sections, %s has %v" $file (index $langs 0) (index $count (index $langs 0)) . (index $count .) }}
+    {{- end }}
+  {{- end }}
+
+  {{- range $l, $t := $text }}
+    {{- $sites := dict "matrix" (dict "languages" (slice $l)) }}
+    {{- $.AddPage (dict
+      "path" $slug
+      "title" (index $fm "title" $l)
+      "weight" $fm.weight
+      "params" $fm
+      "sites" $sites
+      "content" (dict "mediaType" "text/markdown" "value" $t)) }}
+    {{- range resources.Match (printf "%s/*" $dir) }}
+      {{- if ne (path.Base .Name) "index.md" }}
+        {{- $.AddResource (dict "path" (printf "%s/%s" $slug (path.Base .Name)) "sites" $sites
+          "content" (dict "mediaType" .MediaType.Type "value" .Content)) }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

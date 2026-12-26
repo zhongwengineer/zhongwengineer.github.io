@@ -1,0 +1,183 @@
+/* ---------- Theme. Change these values to restyle the site. ---------- */
+:root {
+  --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --accent: #b4441f;
+  --hl: #f6e7b4; --card: #fff; --line: #e4e0d6;
+  --toc-w: 18rem;
+  /* View transition settings */
+  --vt-duration: .45s;
+  --vt-easing: cubic-bezier(.2, .7, .2, 1);
+  --vt-distance: 30%;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16161a; --fg: #e8e6e1; --muted: #9a968d; --accent: #e58a5f; --hl: #3d3620; --card: #202026; --line: #33333a; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: clamp(1rem, .95rem + .3vw, 1.125rem)/1.7 "Iowan Old Style", Georgia, serif; transition: padding-left .3s; }
+:lang(zh) { font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif; line-height: 1.9; }
+a { color: var(--accent); }
+img { max-width: 100%; height: auto; border-radius: 8px; }
+main {
+  max-width: 80rem; margin: 0 auto; container-type: inline-size;
+  padding: 2rem max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right)) calc(5rem + env(safe-area-inset-bottom)) max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left));
+}
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+h1, h2, h3 { scroll-margin-top: 1rem; line-height: 1.3; }
+
+/* ---------- Two aligned panes. Dense flow puts block N of each pane in row N. ---------- */
+.bitext {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; column-gap: 3rem;
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
+}
+.pane { display: contents; }
+.pane.a > * { grid-column: 1; }
+.pane.b > * { grid-column: 2; }
+.body > .pane > * { margin: 0 -.5rem 1rem; padding: .2rem .5rem; border-radius: 6px; transition: background .15s; }
+.body > .pane > .hl { background: var(--hl); }
+.titles { view-transition-name: chapter-title; margin-bottom: 1.5rem; }
+.titles h1 { margin: 0; }
+
+/* Stacked layout: one column, each translation below its block (the script sets `order`).
+   It applies when the text area is narrow, or when the reader turns on interlinear mode.
+   --stacked tells the script to use tap-to-show instead of the hover tooltip.
+   The two blocks below are the same except for the line marked "narrow only". */
+@container (max-width: 48rem) {
+  .bitext { --stacked: 1; grid-template-columns: minmax(0, 1fr); background: none; }
+  .pane.b > * { grid-column: 1; }
+  .titles .pane.b h1 { font-size: 1em; color: var(--muted); }
+  .body > .pane.b > * { margin-top: -.6rem; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--hl) 40%, transparent); font-size: .95em; }
+  .body > .pane.b > :not(.open) { display: none; } /* narrow only */
+}
+html[data-interlinear=on] {
+  .bitext { --stacked: 1; grid-template-columns: minmax(0, 1fr); background: none; }
+  .pane.b > * { grid-column: 1; }
+  .titles .pane.b h1 { font-size: 1em; color: var(--muted); }
+  .body > .pane.b > * { margin-top: -.6rem; border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; background: color-mix(in srgb, var(--hl) 40%, transparent); font-size: .95em; }
+}
+
+/* ---------- Translation tooltip ---------- */
+#tip {
+  position: absolute; top: 0; left: 0; z-index: 20; width: max-content; max-width: min(32rem, 90vw);
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: .6rem .9rem; box-shadow: 0 8px 30px #0003; font-size: .92rem; pointer-events: none;
+}
+#tip > :first-child { margin-top: 0; }
+#tip > :last-child { margin-bottom: 0; }
+
+/* ---------- Word popups (interlinear mode) ---------- */
+#word {
+  position: absolute; top: 0; left: 0; z-index: 21; width: max-content; max-width: min(22rem, 90vw);
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .7rem;
+  box-shadow: 0 6px 20px #0003; font-size: .85rem; line-height: 1.45; pointer-events: none;
+}
+#word strong { display: block; font-size: 1.25rem; }
+#word .py { color: var(--accent); margin-right: .4em; }
+::highlight(word) { background-color: var(--hl); }
+#toc .credit { font-size: .75rem; color: var(--muted); }
+#toc .credit a { display: inline; color: var(--muted); text-decoration: underline; }
+
+/* ---------- In-text notes and footnotes ---------- */
+.aside { color: var(--muted); font-size: .88em; font-style: italic; }
+.aside::before { content: "("; } .aside::after { content: ")"; }
+:lang(zh) .aside { font-style: normal; }
+:lang(zh) .aside::before { content: "（"; } :lang(zh) .aside::after { content: "）"; }
+.footnotes { font-size: .9rem; color: var(--muted); }
+.footnotes hr { border: 0; border-top: 1px solid var(--line); }
+
+/* ---------- Floating bilingual sidebar ---------- */
+.tools { position: fixed; top: 1rem; left: 1rem; z-index: 11; display: flex; gap: .5rem; }
+.tools button {
+  min-width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); color: var(--fg); font-size: 1rem; cursor: pointer;
+}
+#interlinear[aria-pressed=true] { background: var(--accent); color: var(--bg); }
+#toc {
+  position: fixed; top: 4rem; bottom: 1rem; left: 1rem; z-index: 10; width: calc(var(--toc-w) - 2rem); overflow: auto;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 30px #0002;
+  padding: 1rem; font-size: .9rem; line-height: 1.45; view-transition-name: toc;
+  transition: translate .3s, visibility .3s;
+}
+html[data-toc=closed] #toc { translate: calc(-100% - 2rem); visibility: hidden; }
+@media (min-width: 70rem) { html[data-toc=open] body { padding-left: var(--toc-w); } }
+/* Phones: the toolbar moves to the bottom right, and the sidebar is a full-height drawer. */
+@media (max-width: 48rem) {
+  .tools { top: auto; left: auto; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); flex-direction: row-reverse; }
+  .tools button { box-shadow: 0 4px 16px #0003; }
+  #toc { inset: 0 auto 0 0; width: min(20rem, 85vw); border-radius: 0 12px 12px 0; padding: max(1rem, env(safe-area-inset-top)) 1rem 5rem max(1rem, env(safe-area-inset-left)); }
+  #toc a { padding: .35rem 0; }
+  :root { --vt-duration: .3s; --vt-distance: 15%; }
+}
+#toc ol { list-style: none; padding: 0; margin: .75rem 0; }
+#toc li { margin: .4rem 0; }
+#toc a { color: var(--fg); text-decoration: none; display: block; }
+#toc a:hover, #toc [aria-current] { color: var(--accent); }
+#toc .home { font-weight: bold; }
+#toc .alt, .chapters .alt, .pager .alt { color: var(--muted); }
+#toc .alt { display: block; }
+#sections { border-left: 2px solid var(--line); padding-left: 1.5rem !important; }
+#sections ol { padding-left: 1.5rem; margin: .25rem 0; }
+#sections li { position: relative; }
+/* Fold button sits in the indent to the left of its link. 24px is the WCAG 2.5.8 minimum target. */
+#sections .fold {
+  position: absolute; left: -1.5rem; top: 0; width: 1.5rem; height: 1.5rem; padding: 0;
+  border: 0; background: none; color: var(--muted); cursor: pointer; font-size: .8rem;
+}
+#sections .fold::before { content: "▸"; display: inline-block; transition: rotate .2s; }
+#sections .fold[aria-expanded=true]::before { rotate: 90deg; }
+#sections .fold[aria-expanded=false] ~ ol { display: none; }
+.langs { border-top: 1px solid var(--line); padding-top: .75rem; display: flex; gap: 1rem; }
+
+.chapters { font-size: 1.15rem; }
+.chapters .alt, .tags .alt, h1 .alt { color: var(--muted); }
+
+/* Tags: chips under titles, in the tag index, and in the home-page filter. */
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.tags a, .tags button {
+  display: inline-flex; align-items: center; gap: .35em; min-height: 2rem; padding: .15rem .75rem;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg);
+  font: inherit; font-size: .85rem; text-decoration: none; cursor: pointer;
+}
+.tags a:hover, .tags button:hover { border-color: var(--accent); }
+.tags [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.tags [aria-pressed=true] .alt { color: inherit; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+
+/* ---------- View transitions ----------
+   Pick a preset with `transition:` in front matter (or params.transition in hugo.toml).
+   Types set by the page: the preset name, plus `back` for backward paging, or `section` for in-page jumps.
+   To add a preset, add rules for html:active-view-transition-type(<name>). */
+@view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+  animation-duration: var(--vt-duration); animation-timing-function: var(--vt-easing);
+}
+
+/* slide */
+html:active-view-transition-type(slide)::view-transition-old(root) { animation-name: vt-out-left; }
+html:active-view-transition-type(slide)::view-transition-new(root) { animation-name: vt-in-right; }
+html:active-view-transition-type(slide):active-view-transition-type(back)::view-transition-old(root) { animation-name: vt-out-right; }
+html:active-view-transition-type(slide):active-view-transition-type(back)::view-transition-new(root) { animation-name: vt-in-left; }
+
+/* flip: the old page turns away, then the new page turns in */
+html:active-view-transition-type(flip)::view-transition-old(root) { animation: vt-flip-out calc(var(--vt-duration) / 2) ease-in both; }
+html:active-view-transition-type(flip)::view-transition-new(root) { animation: vt-flip-in calc(var(--vt-duration) / 2) ease-out calc(var(--vt-duration) / 2) both; }
+
+/* fade: the browser default cross-fade. */
+
+/* section: in-page jumps from the sidebar */
+html:active-view-transition-type(section)::view-transition-old(root) { animation-name: vt-out-up; }
+html:active-view-transition-type(section)::view-transition-new(root) { animation-name: vt-in-up; }
+
+@keyframes vt-out-left  { to   { translate: calc(-1 * var(--vt-distance)) 0; opacity: 0; } }
+@keyframes vt-in-right  { from { translate: var(--vt-distance) 0; opacity: 0; } }
+@keyframes vt-out-right { to   { translate: var(--vt-distance) 0; opacity: 0; } }
+@keyframes vt-in-left   { from { translate: calc(-1 * var(--vt-distance)) 0; opacity: 0; } }
+@keyframes vt-out-up    { to   { translate: 0 -3rem; opacity: 0; } }
+@keyframes vt-in-up     { from { translate: 0 3rem; opacity: 0; } }
+@keyframes vt-flip-out  { to   { transform: perspective(1400px) rotateY(-90deg); } }
+@keyframes vt-flip-in   { from { transform: perspective(1400px) rotateY(90deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

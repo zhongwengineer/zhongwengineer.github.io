@@ -1,0 +1,13 @@
+{{ define "main" }}
+{{ partial "bitext.html" . }}
+<div class="tag-filter tags" role="group" aria-label="Filter by tag / 按标签筛选" hidden>
+  {{- range site.Taxonomies.tags.Alphabetical }}
+  <button type="button" aria-pressed="false" data-tag="{{ .Page.Data.Term }}">{{ partial "bitag.html" .Page.Data.Term }}</button>
+  {{- end }}
+</div>
+<ol class="chapters">
+  {{- range where site.RegularPages "Section" "chapters" }}
+  <li data-tags="{{ range .GetTerms "tags" }}{{ .Data.Term }} {{ end }}"><a href="{{ .RelPermalink }}">{{ partial "bititle.html" . }}</a></li>
+  {{- end }}
+</ol>
+{{ end }}
