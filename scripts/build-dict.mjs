@@ -1,7 +1,7 @@
 // Builds assets/dict.json: the CC-CEDICT entries for every Chinese word that occurs in content/.
 // The browser loads it in interlinear mode for word popups. Runs before `npm run dev` and `npm run build`.
 // CC-CEDICT: https://cc-cedict.org, license CC BY-SA 4.0. The file is downloaded once into dict/.
-import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import assert from 'node:assert';
@@ -30,6 +30,7 @@ assert.equal(toneMarks('er2'), 'ér');
 
 if (!existsSync(SRC)) {
   console.log('dict: downloading CC-CEDICT');
+  mkdirSync('dict', { recursive: true }); // dict/ is gitignored, so a fresh checkout has no folder
   const r = await fetch(URL);
   assert.ok(r.ok, `download failed: ${r.status}`);
   writeFileSync(SRC, Buffer.from(await r.arrayBuffer()));
