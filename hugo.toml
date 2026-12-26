@@ -1,5 +1,5 @@
 baseURL = "/"
-title = "Translations"
+title = "zhongw.engineer - building bilingualism"
 defaultContentLanguage = "en"
 disableKinds = ["section"]
 
@@ -13,13 +13,13 @@ tag = "tags"
 [languages.en]
 locale = "en"
 label = "English"
-title = "Translations"
+title = "zhongw.engineer - building bilingualism"
 weight = 1
 
 [languages.zh-hans]
 locale = "zh-Hans"
 label = "简体中文"
-title = "译文"
+title = "zhongw.engineer - building bilingualism"
 weight = 2
 
 [markup.goldmark.extensions.footnote]

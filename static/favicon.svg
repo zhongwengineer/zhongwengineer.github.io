@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Two aligned panes of text: the original (left) and its translation (right). -->
+  <rect width="64" height="64" rx="14" fill="#b4441f"/>
+  <g fill="#fff">
+    <rect x="12" y="17" width="17" height="6" rx="3"/>
+    <rect x="12" y="29" width="17" height="6" rx="3"/>
+    <rect x="12" y="41" width="11" height="6" rx="3"/>
+  </g>
+  <g fill="#fff" fill-opacity=".6">
+    <rect x="35" y="17" width="17" height="6" rx="3"/>
+    <rect x="35" y="29" width="13" height="6" rx="3"/>
+    <rect x="35" y="41" width="17" height="6" rx="3"/>
+  </g>
+</svg>
