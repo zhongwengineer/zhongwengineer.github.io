@@ -9,3 +9,6 @@ satire: {en: Satire, zh-hans: 讽刺}
 scifi: {en: Sci-Fi, zh-hans: 科幻 }
 utopia:  { en: Utopia,  zh-hans: 桃源 }
 winter: { en: Winter, zh-hans: 冬天 }
+nonfiction: { en: Nonfiction, zh-hans: 非虚构 }
+security: { en: Security, zh-hans: 网络安全 }
+qax: { en: QAX, zh-hans: 奇安信 }
